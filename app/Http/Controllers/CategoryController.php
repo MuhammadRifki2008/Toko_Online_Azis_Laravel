@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Contracts\Encryption\DecryptException;
 
 class CategoryController extends Controller
 {
@@ -22,18 +24,39 @@ class CategoryController extends Controller
     }
 
     public function destroy($id){
+        $id = Crypt::decrypt($id);
         $category = Category::findOrfail($id);
         $category->delete();
 
-        return redirect()->route('admin.category.index')->with('succes', 'Category deleted successfuly');
+        return redirect()->route('admin.category.index')->with('success', 'Category deleted successfuly');
     }
 
     public function update(Request $request, $id){
-        $request->validate([
-            'name' =>'required|unique::categories,name'.$id
+        try {
+            $id = Crypt::decrypt($id);
+        } catch (DecryptException $e) {
+            abort(404); 
+        }
+
+        $category = Category::findOrfail($id);
+        $category->update([
+            'name' => $request->name
         ]);
 
-        $category = Category::findOrFail($id)
+        return redirect()->route('admin.category.index')
+        ->with('success', 'Data berhasil diupdate');     
+    }
+
+    public function edit($id){
+
+        try {
+            $id = Crypt::decrypt($id);
+        } catch (DecryptException $e) {
+            abort(404); 
+        }
+
+        $data['category'] = Category::findOrfail($id);
+        return view('admin.category.edit', $data);
     }
 
     public function store (Request $request){

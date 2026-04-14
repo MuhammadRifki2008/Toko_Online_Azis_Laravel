@@ -39,10 +39,14 @@
             </div>
 
             <div class="mb-3">
-                <p>Category_id</p>
-                <select name="category_id" class="form-select form-select-sm mt-3" id="">
-                    <option value="9">1- Electronics</option>
-                    <option value="10">2- Books</option>
+                <label for="category_id" class="form-label">Category</label>
+                <select name="category_id" class="form-select form-select-sm mt-3" id="category_id">
+                    <option value="">Pilih Category</option>
+                    @foreach ($categories as $item)
+                        <option value="{{ $item->id }}">
+                            {{ $item->name }}
+                        </option>
+                    @endforeach
                 </select>
             </div>
 

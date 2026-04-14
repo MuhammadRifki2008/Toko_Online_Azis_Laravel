@@ -14,4 +14,10 @@ class products extends Model
     'category_id',
     'deskripsi'
 ];
+
+    protected $guarded = [];
+
+    public function category(){
+        return $this->belongsTo(Category::class);
+    }
 }

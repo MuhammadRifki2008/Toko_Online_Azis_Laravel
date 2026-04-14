@@ -2,7 +2,7 @@
 @section('header')
 <div class="row mt-4">
     <div class="col-md-6 ">
-        <h3>Data Category</h3>
+        <h3>Data Products</h3>
     </div>
         <div class="col-md-6">
             <div class="row">
@@ -23,6 +23,11 @@
 <div class="row">
     <div class="col-md-12">
         <hr>
+        @session('success')
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endsession
         <table class="table table-striped">
             <thead>
                 <tr>
@@ -44,13 +49,13 @@
                         <td>{{ $item->name }}</td>
                         <td>{{ $item->price }}</td>
                         <td>{{ $item->stock}}</td>
-                        <td>{{ $item->category_id}}</td>
+                        <td>{{ $item->category->name}}</td>
                         <td>{{ $item->deskripsi }}</td>
                         <td>{{ $item->created_at }}</td>
                         <td>{{ $item->updated_at }}</td>
                         <td>
-                            <a href="" class="btn btn-warning btn-sm">Edit</a>
-                            <form action="{{ route('admin.products.destroy', $item->id) }}" method="post" class="d-inline">
+                            <a href="{{ route('admin.products.edit', Crypt::encrypt($item->id)) }}" class="btn btn-warning btn-sm">Edit</a>
+                            <form action="{{ route('admin.products.destroy', Crypt::encrypt($item->id)) }}" method="post" class="d-inline">
                                 @csrf
                                 @method('delete')
                                 <input type="submit" value="Hapus" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus data ini?')">

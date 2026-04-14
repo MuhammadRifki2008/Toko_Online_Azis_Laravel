@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Products;
+use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Contracts\Encryption\DecryptException;
 
 class ProductsController extends Controller
 {
@@ -18,14 +21,62 @@ class ProductsController extends Controller
     }
 
     public function create(){
-        return view('admin.products.create');
+        $data['categories'] = Category::all();
+        return view('admin.products.create', $data);
     }
 
     public function destroy($id){
+
+        try {
+            $id = Crypt::decrypt($id);
+        } catch (DecryptException $e) {
+            abort(404); 
+        }
+
         $products = Products::findOrfail($id);
         $products->delete();
 
-        return redirect()->route('admin.products.index')->with('succes', 'Product deleted successfuly');
+        return redirect()->route('admin.products.index')->with('success', 'Product deleted successfuly');
+    }
+
+   public function edit($id){
+
+        try {
+            $id = Crypt::decrypt($id);
+        } catch (DecryptException $e) {
+            abort(404); 
+        }
+
+        $data['product'] = Products::findOrfail($id);
+        $data['categories'] =Category::all();
+        return view('admin.products.edit', $data);
+    }
+
+    public function update(Request $request, $id){
+        try {
+            $id = Crypt::decrypt($id);
+        } catch (DecryptException $e) {
+            abort(404); 
+        }
+        
+        $request->validate([
+            'name' => 'required|unique:products,name,'.$id,
+            'price' => 'required|numeric',
+            'stock' => 'required|numeric',
+            'category_id' => 'required|exists:categories,id',
+            'deskripsi' => 'nullable|string'
+        ]);
+
+        $products = Products::where('id', $id)->update([
+            'name' => $request->name,
+            'price' => $request->price,
+            'stock' => $request->stock,
+            'category_id' => $request->category_id,
+            'deskripsi' => $request->deskripsi
+        ]);
+
+        return redirect()->route('admin.products.index')
+            ->with('success', 'Data berhasil diupdate');
     }
 
     public function store (Request $request){
